@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+﻿import { useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import './public-pages.css';
 
@@ -65,8 +65,8 @@ export default function WaitlistPage() {
     <main className="sp-public sp-apply">
       <nav className="sp-nav">
         <a href="/" className="sp-brand">
-          <span className="sp-brand-mark">S</span>
-          <span>SyncProof<span className="sp-brand-period">.</span></span>
+          <span className="sp-brand-mark">R</span>
+          <span className="sp-brand-text"><span className="sp-brand-name">Reconciliation</span><span className="sp-brand-company">BY OLMYQ</span></span>
         </a>
         <a href="/" className="sp-apply-back">
           <ArrowLeft size={15} /> Back to home
@@ -82,7 +82,7 @@ export default function WaitlistPage() {
           <h1>Let's understand how you handle <span>reconciliation.</span></h1>
           <p>
             Tell us a little about your role and current process.
-            This helps us understand whether SyncProof is a good fit
+            This helps us understand whether Reconciliation is a good fit
             for your workflow.
           </p>
           <div className="sp-apply-note">
@@ -97,7 +97,7 @@ export default function WaitlistPage() {
               <CheckCircle2 size={42} />
               <h2>Application received.</h2>
               <p>
-                Thank you for your interest in SyncProof.
+                Thank you for your interest in Reconciliation.
                 Your application has been recorded for review.
               </p>
               <a href="/" className="sp-button-primary">Return to homepage</a>
@@ -163,9 +163,9 @@ export default function WaitlistPage() {
                 <select value={form.monthlyInvoiceVolume} onChange={(e) => update('monthlyInvoiceVolume', e.target.value)} required>
                   <option value="">Select monthly volume</option>
                   <option>Under 100</option>
-                  <option>100–500</option>
-                  <option>501–1,500</option>
-                  <option>1,501–10,000</option>
+                  <option>100 - 500</option>
+                  <option>501 - 1,500</option>
+                  <option>1,501 - 10,000</option>
                   <option>Over 10,000</option>
                   <option>Not sure</option>
                 </select>
@@ -188,11 +188,14 @@ export default function WaitlistPage() {
 
       <footer className="sp-footer">
         <a href="/" className="sp-brand">
-          <span className="sp-brand-mark">S</span>
-          <span>SyncProof<span className="sp-brand-period">.</span></span>
+          <span className="sp-brand-mark">R</span>
+          <span className="sp-brand-text"><span className="sp-brand-name">Reconciliation</span><span className="sp-brand-company">BY OLMYQ</span></span>
         </a>
         <span>Financial reconciliation, made clearer.</span>
       </footer>
     </main>
   );
 }
+
+
+

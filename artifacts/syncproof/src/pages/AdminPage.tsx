@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+﻿import { useEffect, useState, type FormEvent } from "react";
 
 const API = "https://syncproof-api.vercel.app/api/admin";
 
@@ -202,8 +202,9 @@ export default function AdminPage() {
           className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111827] p-8"
         >
           <p className="text-sm font-semibold tracking-widest text-blue-400">
-            SYNCPROOF
+            Reconciliation
           </p>
+          <p className="mt-1 text-xs font-medium tracking-[0.25em] text-gray-500">BY OLMYQ</p>
           <h1 className="mt-3 text-2xl font-bold">Admin sign in</h1>
           <p className="mt-2 text-sm text-gray-400">
             Sign in to manage waitlist applications.
@@ -244,8 +245,9 @@ export default function AdminPage() {
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm font-semibold tracking-widest text-blue-400">
-              SYNCPROOF
+              Reconciliation
             </p>
+          <p className="mt-1 text-xs font-medium tracking-[0.25em] text-gray-500">BY OLMYQ</p>
             <h1 className="mt-2 text-3xl font-bold">Admin dashboard</h1>
             <p className="mt-1 text-sm text-gray-400">
               Manage waitlist applications.
@@ -394,3 +396,6 @@ export default function AdminPage() {
     </main>
   );
 }
+
+
+

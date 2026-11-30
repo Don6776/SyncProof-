@@ -1,4 +1,4 @@
-import { type ChangeEvent, type DragEvent, type ReactNode, useMemo, useState, useSyncExternalStore } from 'react';
+﻿import { type ChangeEvent, type DragEvent, type ReactNode, useMemo, useState, useSyncExternalStore } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -109,7 +109,7 @@ function parseFile(text: string): RecordRow[] {
 }
 
 function formatMoney(cents: number | null): string {
-  if (cents === null) return '—';
+  if (cents === null) return 'â€”';
   return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
 }
 function csvCell(value: string): string { return `"${value.replace(/"/g, '""')}"`; }
@@ -310,7 +310,7 @@ function Home() {
       if (record.amountStatus === 'invalid') return `Invalid original value: "${record.amountText}"`;
       return reportMoney(record.cents);
     };
-    const recordsMoney = (records: RecordRow[]) => records.length ? records.map(reportAmount).join('; ') : '—';
+    const recordsMoney = (records: RecordRow[]) => records.length ? records.map(reportAmount).join('; ') : 'â€”';
     const customerNames = (aRecords: RecordRow[], bRecords: RecordRow[], fallback: string) =>
       Array.from(new Set([...aRecords, ...bRecords].map((record) => record.customer).filter(Boolean))).join(' / ') || fallback || 'Customer not provided';
     const reportGroups = groupedResults.map(({ issueId, rows }) => ({ issueId, rows, result: rows[0] })).filter((group) => group.result);
@@ -398,8 +398,8 @@ function Home() {
       return [
         row.number || 'Invoice number unavailable',
         customerNames(aRecords, bRecords, row.customer),
-        `File A: ${aCount} record${aCount === 1 ? '' : 's'} · File B: ${bCount} record${bCount === 1 ? '' : 's'}`,
-        `File A contains ${aCount} record${aCount === 1 ? '' : 's'} with this invoice number, while File B contains ${bCount}. SyncProof did not automatically match these records because duplicates make the pairing uncertain. A person needs to decide whether the repeated entry is legitimate.`,
+        `File A: ${aCount} record${aCount === 1 ? '' : 's'} Â· File B: ${bCount} record${bCount === 1 ? '' : 's'}`,
+        `File A contains ${aCount} record${aCount === 1 ? '' : 's'} with this invoice number, while File B contains ${bCount}. Reconciliation did not automatically match these records because duplicates make the pairing uncertain. A person needs to decide whether the repeated entry is legitimate.`,
         'Review each source row against the original invoice and confirm whether the repeated entry is legitimate. Do not assume the records are correct just because their amounts agree.',
       ];
     });
@@ -422,7 +422,7 @@ function Home() {
       const sourceDescription = [
         aRecords.length ? `File A: ${recordsMoney(aRecords)}` : '',
         bRecords.length ? `File B: ${recordsMoney(bRecords)}` : '',
-      ].filter(Boolean).join(' · ') || 'Amount not available';
+      ].filter(Boolean).join(' Â· ') || 'Amount not available';
       return [
         row.number || 'Not provided',
         customerNames(aRecords, bRecords, row.customer),
@@ -446,35 +446,125 @@ function Home() {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SyncProof — Invoice Comparison Report</title>
+  <title>Reconciliation â€” Invoice Comparison Report</title>
   <style>
-    :root{color-scheme:light;--ink:#233630;--muted:#687870;--line:#e2e8e3;--paper:#fff;--canvas:#f4f6f2;--green:#28765e;--pale:#e8f2eb;--amber:#a86625}
-    *{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    .page{max-width:1120px;margin:0 auto;padding:42px 28px 64px}.masthead{display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line);padding-bottom:22px}
-    .brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:-.03em;font-size:21px}.brand-mark{width:36px;height:36px;border-radius:11px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:17px}
-    .report-meta{text-align:right;color:var(--muted);font-size:12px}.report-meta strong{display:block;color:var(--ink);font-size:13px;font-weight:650}
-    .hero{padding:34px 0 26px}.eyebrow{margin:0 0 7px;color:var(--green);font-size:10px;font-weight:750;letter-spacing:.14em}.hero h1{margin:0;font-size:clamp(28px,4vw,38px);line-height:1.14;letter-spacing:-.045em}.hero .lede{max-width:720px;margin:11px 0 0;color:var(--muted);font-size:15px}
-    .file-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:4px 0 18px}.file-card,.summary-panel,.report-section,.disclaimer{background:var(--paper);border:1px solid var(--line);border-radius:14px}
-    .file-card{padding:18px 20px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.file-label{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em;font-weight:750}.file-name{margin:5px 0 0;font-weight:650;overflow-wrap:anywhere}.record-count{white-space:nowrap;color:var(--green);font-weight:750;font-size:18px}.record-count small{display:block;color:var(--muted);font-size:10px;font-weight:550;text-align:right}
-    .summary-panel{padding:20px;margin-bottom:26px}.panel-title{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px}.panel-title h2{margin:0;font-size:17px;letter-spacing:-.02em}.panel-title span{color:var(--muted);font-size:12px}
-    .summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.summary-item{padding:13px 14px;border-radius:10px;background:#f7f9f6;min-height:85px}.summary-item strong{display:block;color:var(--green);font-size:24px;line-height:1.1}.summary-item span{display:block;margin-top:6px;font-size:11px;font-weight:650}.summary-item small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
-    .count-note{margin:15px 0 0;color:var(--muted);font-size:11px}.report-section{padding:22px;margin:18px 0}.section-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}.section-heading h2{margin:0;font-size:19px;letter-spacing:-.025em}.section-description{margin:5px 0 0;color:var(--muted);font-size:12px}.section-count{min-width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:var(--pale);color:var(--green);font-size:13px;font-weight:750}
-    .table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px;min-width:600px}th{text-align:left;color:var(--muted);font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:750;padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap}td{vertical-align:top;padding:12px 11px;border-bottom:1px solid #edf0ed;max-width:320px;overflow-wrap:anywhere}tbody tr:last-child td{border-bottom:0}.empty-cell{color:var(--muted);padding:16px 11px}.detail-row td{max-width:none;background:#f8faf7;padding:10px 13px 13px;border-bottom:1px solid var(--line)}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}.detail-note strong{display:block;color:var(--green);font-size:9px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}.detail-note span{display:block;color:#46574f;font-size:11px;line-height:1.5}
-    .disclaimer{padding:17px 19px;border-left:4px solid var(--amber);margin-top:23px}.disclaimer strong{display:block;font-size:12px;margin-bottom:4px}.disclaimer p{margin:0;color:var(--muted);font-size:11px}.footer{padding-top:20px;color:var(--muted);font-size:10px;text-align:center}
-    @media(max-width:700px){.page{padding:24px 15px 38px}.masthead{align-items:flex-start}.report-meta{font-size:10px}.brand{font-size:19px}.file-summary{grid-template-columns:1fr}.file-card{padding:15px}.summary-panel{padding:16px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-section{padding:16px;margin:14px 0}.panel-title{align-items:flex-start;flex-direction:column;gap:3px}.detail-grid{grid-template-columns:1fr;gap:8px}}
-    @media print{body{background:#fff}.page{max-width:none;padding:0}.file-card,.summary-panel,.report-section,.disclaimer{break-inside:avoid;box-shadow:none}.report-section{break-inside:auto}.table-wrap{overflow:visible}table{min-width:0;font-size:9px}th,td{padding:7px}.section-heading{break-after:avoid}.footer{padding-bottom:10px}}
+:root {
+  color-scheme: dark;
+  --ink: #e6edf7;
+  --muted: #94a3b8;
+  --line: #26364c;
+  --paper: #101a2a;
+  --canvas: #080d18;
+  --blue: #2563eb;
+  --bright: #60a5fa;
+  --amber: #fbbf24;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.page { max-width: 1120px; margin: 0 auto; padding: 42px 28px 64px; }
+.masthead {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; border-bottom: 1px solid var(--line); padding-bottom: 22px;
+}
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.03em; font-size: 21px; }
+.brand-mark {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: linear-gradient(145deg,#2563eb,#60a5fa);
+  color: white; display: grid; place-items: center; font-size: 20px;
+  box-shadow: 0 0 24px #2563eb40;
+}
+.brand-copy { display: flex; flex-direction: column; gap: 2px; }
+.brand-copy strong { color: #f8fafc; }
+.brand-copy small { color: var(--bright); font-size: 9px; letter-spacing: 2px; }
+.report-meta { text-align: right; color: var(--muted); font-size: 12px; }
+.report-meta strong { display: block; color: var(--ink); font-size: 13px; font-weight: 650; }
+.hero { padding: 34px 0 26px; }
+.eyebrow { margin: 0 0 7px; color: var(--bright); font-size: 10px; font-weight: 750; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(28px,4vw,38px); line-height: 1.14; letter-spacing: -.045em; }
+.hero .lede { max-width: 720px; margin: 11px 0 0; color: var(--muted); font-size: 15px; }
+.file-summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin: 4px 0 18px; }
+.file-card,.summary-panel,.report-section,.disclaimer {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+}
+.file-card { padding: 18px 20px; display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.file-label { display: block; color: var(--muted); font-size: 10px; letter-spacing: .12em; font-weight: 750; }
+.file-name { margin: 5px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.record-count { white-space: nowrap; color: var(--bright); font-weight: 750; font-size: 18px; }
+.record-count small { display: block; color: var(--muted); font-size: 10px; font-weight: 550; text-align: right; }
+.summary-panel { padding: 20px; margin-bottom: 26px; }
+.panel-title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.panel-title h2 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+.panel-title span { color: var(--muted); font-size: 12px; }
+.summary-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.summary-item { padding: 13px 14px; border-radius: 10px; background: #142238; min-height: 85px; border: 1px solid #263b57; }
+.summary-item strong { display: block; color: var(--bright); font-size: 24px; line-height: 1.1; }
+.summary-item span { display: block; margin-top: 6px; font-size: 11px; font-weight: 650; }
+.summary-item small { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+.count-note { margin: 15px 0 0; color: var(--muted); font-size: 11px; }
+.report-section { padding: 22px; margin: 18px 0; }
+.section-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+.section-heading h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
+.section-description { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.section-count {
+  min-width: 32px; height: 32px; display: grid; place-items: center;
+  border-radius: 9px; background: #17345a; color: var(--bright); font-size: 13px; font-weight: 750;
+}
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; min-width: 600px; }
+th { text-align: left; color: var(--bright); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; font-weight: 750; padding: 10px 11px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { vertical-align: top; padding: 12px 11px; border-bottom: 1px solid #26364c; max-width: 320px; overflow-wrap: anywhere; }
+tbody tr:last-child td { border-bottom: 0; }
+.empty-cell { color: var(--muted); padding: 16px 11px; }
+.detail-row td { max-width: none; background: #0c1728; padding: 10px 13px 13px; border-bottom: 1px solid var(--line); }
+.detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 24px; }
+.detail-note strong { display: block; color: var(--bright); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 3px; }
+.detail-note span { display: block; color: #b8c7d9; font-size: 11px; line-height: 1.5; }
+.disclaimer { padding: 17px 19px; border-left: 4px solid var(--amber); margin-top: 23px; }
+.disclaimer strong { display: block; font-size: 12px; margin-bottom: 4px; }
+.disclaimer p { margin: 0; color: var(--muted); font-size: 11px; }
+.footer { padding-top: 20px; color: var(--muted); font-size: 10px; text-align: center; }
+@media(max-width:700px) {
+  .page { padding: 24px 15px 38px; }
+  .masthead { align-items: flex-start; }
+  .report-meta { font-size: 10px; }
+  .brand { font-size: 19px; }
+  .file-summary { grid-template-columns: 1fr; }
+  .file-card { padding: 15px; }
+  .summary-panel { padding: 16px; }
+  .summary-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .report-section { padding: 16px; margin: 14px 0; }
+  .panel-title { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .detail-grid { grid-template-columns: 1fr; gap: 8px; }
+}
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff; color: #111827; }
+  .page { max-width: none; padding: 0; }
+  .file-card,.summary-panel,.report-section,.disclaimer { break-inside: avoid; box-shadow: none; }
+  .report-section { break-inside: auto; }
+  .table-wrap { overflow: visible; }
+  table { min-width: 0; font-size: 9px; }
+  th,td { padding: 7px; }
+  .section-heading { break-after: avoid; }
+  .footer { padding-bottom: 10px; }
+}
   </style>
 </head>
 <body>
   <main class="page">
     <header class="masthead">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">S</span><span>SyncProof</span></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">O</span><span class="brand-copy"><strong>Reconciliation</strong><small>BY OLMYQ</small></span></div>
       <div class="report-meta"><strong>Invoice Comparison Report</strong>Prepared ${htmlEscape(generatedAt)}</div>
     </header>
     <section class="hero"><p class="eyebrow">FINANCIAL RECORD REVIEW</p><h1>Invoice comparison</h1><p class="lede">A clear summary of how the two invoice exports compare. Flagged items are signals for a person to review, not a verdict on either set of records.</p></section>
     <section class="file-summary" aria-label="Compared files">
-      <article class="file-card"><div><span class="file-label">FILE A · BUSINESS MANAGEMENT</span><p class="file-name">${htmlEscape(files.A?.fileName ?? 'File A')}</p></div><div class="record-count">${counts.fileARecords}<small>records compared</small></div></article>
-      <article class="file-card"><div><span class="file-label">FILE B · ACCOUNTING</span><p class="file-name">${htmlEscape(files.B?.fileName ?? 'File B')}</p></div><div class="record-count">${counts.fileBRecords}<small>records compared</small></div></article>
+      <article class="file-card"><div><span class="file-label">FILE A Â· BUSINESS MANAGEMENT</span><p class="file-name">${htmlEscape(files.A?.fileName ?? 'File A')}</p></div><div class="record-count">${counts.fileARecords}<small>records compared</small></div></article>
+      <article class="file-card"><div><span class="file-label">FILE B Â· ACCOUNTING</span><p class="file-name">${htmlEscape(files.B?.fileName ?? 'File B')}</p></div><div class="record-count">${counts.fileBRecords}<small>records compared</small></div></article>
     </section>
     <section class="summary-panel" aria-label="Comparison summary">
       <div class="panel-title"><h2>At a glance</h2><span>${counts.uniqueIssues} unique invoice issue${counts.uniqueIssues === 1 ? '' : 's'}</span></div>
@@ -487,8 +577,8 @@ function Home() {
     ${renderSection('Duplicate invoices', 'Repeated invoice numbers are not automatically paired.', ['Invoice number', 'Customer', 'Records in each file'], duplicateRows, 'No duplicate invoice numbers were found.')}
     ${renderSection('Successfully matched invoices', 'Invoice number, amount, and customer name agree in both files. Dates are shown as context only and are not compared.', ['Invoice number', 'Customer', 'File A amount', 'File B amount', 'Result'], matchedRows, 'No invoices matched in both files.')}
     ${renderSection('Other records requiring review', 'These records could not be compared reliably because identifying information or an amount needs attention.', ['Invoice number', 'Customer', 'Amounts provided'], reviewRows, 'No other records require investigation.')}
-    <aside class="disclaimer"><strong>Important: human review is required</strong><p>SyncProof identifies differences for investigation. A flagged item does not by itself confirm an error, financial loss, or fraud. The source CSVs do not include currency metadata; dollar signs are used here for readability, so confirm the currency against the original exports.</p></aside>
-    <footer class="footer">Generated locally by SyncProof · Uploaded files are compared in this application and are not sent to external services.</footer>
+    <aside class="disclaimer"><strong>Important: human review is required</strong><p>Reconciliation identifies differences for investigation. A flagged item does not by itself confirm an error, financial loss, or fraud. The source CSVs do not include currency metadata; dollar signs are used here for readability, so confirm the currency against the original exports.</p></aside>
+    <footer class="footer">Generated locally by Reconciliation Â· Uploaded files are compared in this application and are not sent to external services.</footer>
   </main>
 </body>
 </html>`;
@@ -506,7 +596,7 @@ function Home() {
   return (
     <div className="app-frame">
       <aside className="sidebar">
-        <div className="brand-lockup"><span className="brand-mark"><Fingerprint size={21} strokeWidth={1.8} /></span><span className="display brand-name">syncproof<span className="brand-period">.</span></span></div>
+        <div className="brand-lockup"><span className="brand-mark"><Fingerprint size={21} strokeWidth={1.8} /></span><span className="brand-text"><span className="display brand-name">Reconciliation</span><span className="brand-company">BY OLMYQ</span></span></div>
         <div className="sidebar-rule" />
         <div className="nav-caption">WORKSPACE</div>
         <a className="nav-item nav-active" href="#workspace" data-testid="link-workspace"><ClipboardList size={17} /><span>Invoice review</span><span className="nav-count">01</span></a>
@@ -514,7 +604,7 @@ function Home() {
           <div className="sidebar-note-icon"><LockKeyhole size={15} /></div>
           <div><strong>Private by design</strong><p>Your files stay in this browser. Nothing is uploaded.</p></div>
         </div>
-        <div className="sidebar-bottom"><div className="sidebar-rule" /><div className="sidebar-version">SYNCProof <span>·</span> Browser tool</div><div className="sidebar-bottom-caption">No connections. No credentials. Just a careful comparison.</div></div>
+        <div className="sidebar-bottom"><div className="sidebar-rule" /><div className="sidebar-version">RECONCILIATION <span>·</span> BY OLMYQ</div><div className="sidebar-bottom-caption">No connections. No credentials. Just a careful comparison.</div></div>
       </aside>
 
       <main className="main-content" id="workspace">
@@ -527,7 +617,7 @@ function Home() {
             <div className="intro-copy">
               <div className="eyebrow"><span className="eyebrow-line" />RECONCILIATION WORKSPACE</div>
               <h1 className="display">A clearer view<br /><span>of what changed.</span></h1>
-              <p className="intro-description">Compare invoice exports side by side. Find records that deserve a second look—without connecting a single system.</p>
+              <p className="intro-description">Compare invoice exports side by side. Find records that deserve a second lookâ€”without connecting a single system.</p>
             </div>
             <div className="intro-stamp"><div className="stamp-icon"><ShieldCheck size={23} strokeWidth={1.6} /></div><div className="stamp-title">Private comparison</div><div className="stamp-caption">Processed on this device</div><div className="stamp-divider" /><div className="stamp-meta"><span>IDENTITY</span><span>INVOICE NUMBER</span></div></div>
           </section>
@@ -545,12 +635,12 @@ function Home() {
                   <div className="file-card-top"><span className={`file-letter file-letter-${side.toLowerCase()}`}>{side}</span><div><div className="file-source">{side === 'A' ? 'BUSINESS MANAGEMENT' : 'ACCOUNTING'}</div><h3>{side === 'A' ? 'File A' : 'File B'} <span>{side === 'A' ? 'Invoice export' : 'Invoice export'}</span></h3></div><button className="demo-download" onClick={() => demoDownload(side)} aria-label={`Download fictional File ${side} example`} data-testid={`button-download-sample-${side.toLowerCase()}`}><ArrowDownToLine size={15} /><span>Sample CSV</span></button></div>
                   <div className={`drop-zone ${dragging === side ? 'drop-zone-active' : ''} ${isReady ? 'drop-zone-loaded' : ''}`} onDragOver={(event) => { event.preventDefault(); setDragging(side); }} onDragLeave={() => setDragging(null)} onDrop={handleDrop(side)} data-testid={`dropzone-file-${side.toLowerCase()}`}>
                     <label htmlFor={`syncproof-file-${side.toLowerCase()}`} className="drop-zone-label">
-                      {isReady ? <><div className="drop-icon loaded-icon"><Check size={18} /></div><div className="drop-copy"><strong data-testid={`status-file-${side.toLowerCase()}`}>{files[side]?.fileName}</strong><span>{files[side]?.count} invoice {files[side]?.count === 1 ? 'record' : 'records'} · Valid CSV structure</span></div><span className="drop-arrow"><ArrowRight size={15} /></span></> : <><div className="drop-icon"><Upload size={17} /></div><div className="drop-copy"><strong>Drop your CSV here <span>or <u>browse files</u></span></strong><span>Comma-separated values · .csv only</span></div><div className="drop-arrow"><ArrowRight size={15} /></div></>}
+                      {isReady ? <><div className="drop-icon loaded-icon"><Check size={18} /></div><div className="drop-copy"><strong data-testid={`status-file-${side.toLowerCase()}`}>{files[side]?.fileName}</strong><span>{files[side]?.count} invoice {files[side]?.count === 1 ? 'record' : 'records'} Â· Valid CSV structure</span></div><span className="drop-arrow"><ArrowRight size={15} /></span></> : <><div className="drop-icon"><Upload size={17} /></div><div className="drop-copy"><strong>Drop your CSV here <span>or <u>browse files</u></span></strong><span>Comma-separated values Â· .csv only</span></div><div className="drop-arrow"><ArrowRight size={15} /></div></>}
                     </label>
                     {isReady && <button type="button" className="remove-file" onClick={() => { setFiles((old) => ({ ...old, [side]: null })); setResults(null); }} aria-label={`Remove File ${side}`} data-testid={`button-remove-file-${side.toLowerCase()}`}><X size={16} /></button>}
                   </div>
                   {errors[side] && <div className="upload-error" role="alert" data-testid={`error-file-${side.toLowerCase()}`}><CircleAlert size={15} /><span>{errors[side]}</span></div>}
-                  <div className="column-hint"><span className="hint-label">REQUIRED COLUMNS</span><span className="mono">invoice_number · customer_name · invoice_date · total_amount</span></div>
+                  <div className="column-hint"><span className="hint-label">REQUIRED COLUMNS</span><span className="mono">invoice_number Â· customer_name Â· invoice_date Â· total_amount</span></div>
                 </div>;
               })}
             </div>
@@ -566,7 +656,7 @@ function Home() {
 
           {results && <section className="results-section" aria-labelledby="results-heading" data-testid="section-results">
             <div className="results-topline">
-              <div className="section-heading results-title"><div className="section-index">02</div><div><h2 id="results-heading" className="display">Review the differences</h2><p>Signals for human review—not a verdict on either set of books.</p></div></div>
+              <div className="section-heading results-title"><div className="section-index">02</div><div><h2 id="results-heading" className="display">Review the differences</h2><p>Signals for human reviewâ€”not a verdict on either set of books.</p></div></div>
               <div className="report-actions">
                 <button className="outline-button export-button simple-report-button" onClick={downloadSimpleReport} data-testid="button-download-simple-report"><FileText size={16} /><span>Download Simple Report</span></button>
                 <button className="outline-button export-button" onClick={exportReport} disabled={counts.flaggedRows === 0} data-testid="button-export-report"><FileDown size={16} /><span>Export Review CSV</span></button>
@@ -603,14 +693,14 @@ function Home() {
             <div className="table-shell">
               <div className="table-scroll">
                 <table className="results-table">
-                  <thead><tr><th>INVOICE NUMBER</th><th>CUSTOMER</th><th className="amount-heading">FILE A <small>BUSINESS MGMT.</small></th><th className="amount-heading">FILE B <small>ACCOUNTING</small></th><th>REVIEW SIGNAL</th><th>WHY IT’S FLAGGED</th></tr></thead>
+                  <thead><tr><th>INVOICE NUMBER</th><th>CUSTOMER</th><th className="amount-heading">FILE A <small>BUSINESS MGMT.</small></th><th className="amount-heading">FILE B <small>ACCOUNTING</small></th><th>REVIEW SIGNAL</th><th>WHY ITâ€™S FLAGGED</th></tr></thead>
                   <tbody>
                     {visibleResults.map((row) => <tr key={row.id} data-testid={`row-result-${row.id}`}>
-                       <td><span className="invoice-id mono">{row.number || 'No invoice number'}</span><span className="source-row-context">{row.a ? `A row ${row.a.sourceIndex}` : ''}{row.a && row.b ? ' · ' : ''}{row.b ? `B row ${row.b.sourceIndex}` : ''}</span></td>
+                       <td><span className="invoice-id mono">{row.number || 'No invoice number'}</span><span className="source-row-context">{row.a ? `A row ${row.a.sourceIndex}` : ''}{row.a && row.b ? ' Â· ' : ''}{row.b ? `B row ${row.b.sourceIndex}` : ''}</span></td>
                        <td>{row.customerNameDifferent && row.a && row.b
                          ? <span className="customer-name customer-name-compare"><span><b>File A</b> {row.a.customer}</span><span><b>File B</b> {row.b.customer}</span></span>
                          : <span className="customer-name">{row.customer}</span>}
-                         {(row.dateA || row.dateB) && <span className="date-context">Dates shown as context · {row.dateA || '—'} / {row.dateB || '—'}</span>}</td>
+                         {(row.dateA || row.dateB) && <span className="date-context">Dates shown as context Â· {row.dateA || 'â€”'} / {row.dateB || 'â€”'}</span>}</td>
                        <td className="money-cell mono">{amountCell(row.a)}</td>
                        <td className="money-cell mono">{amountCell(row.b)}</td>
                       <td><StatusPill type={row.type} id={row.id} /></td>
@@ -628,18 +718,18 @@ function Home() {
                 </table>
               </div>
             </div>
-            <div className="results-footnote"><div className="footnote-mark"><HelpCircle size={15} /></div><p><strong>A flagged row is a prompt to investigate, not proof of an error, loss, or fraud.</strong> Invoice number identifies a potential pair; SyncProof then compares amounts and customer names. Dates are not compared. Duplicate numbers and incomplete records stay visible for review.</p></div>
+            <div className="results-footnote"><div className="footnote-mark"><HelpCircle size={15} /></div><p><strong>A flagged row is a prompt to investigate, not proof of an error, loss, or fraud.</strong> Invoice number identifies a potential pair; Reconciliation then compares amounts and customer names. Dates are not compared. Duplicate numbers and incomplete records stay visible for review.</p></div>
           </section>}
 
           {!results && <section className="method-section">
             <div className="method-heading"><div className="method-heading-icon"><Fingerprint size={18} /></div><div><h2 className="display">A careful comparison, by design</h2><p>Simple rules you can inspect before you begin.</p></div></div>
             <div className="method-grid">
-              <div className="method-item"><span className="method-number">01</span><div><strong>Find a potential pair by invoice number</strong><p>Trimmed and case-folded. Then compare amount and customer name—no fuzzy matching or guessed identities.</p></div></div>
+              <div className="method-item"><span className="method-number">01</span><div><strong>Find a potential pair by invoice number</strong><p>Trimmed and case-folded. Then compare amount and customer nameâ€”no fuzzy matching or guessed identities.</p></div></div>
               <div className="method-item"><span className="method-number">02</span><div><strong>Compare to the cent</strong><p>Amounts are compared as integer cents. Dates remain display context.</p></div></div>
               <div className="method-item"><span className="method-number">03</span><div><strong>Keep the awkward rows</strong><p>Duplicates and incomplete records are retained for human review.</p></div></div>
             </div>
           </section>}
-          <footer className="page-footer"><span><LockKeyhole size={13} /> Browser-only processing</span><span>SyncProof helps you find what to inspect. It does not determine what is correct.</span></footer>
+          <footer className="page-footer"><span><LockKeyhole size={13} /> Browser-only processing</span><span>Reconciliation helps you find what to inspect. It does not determine what is correct.</span></footer>
         </div>
       </main>
     </div>
@@ -652,3 +742,6 @@ function StatusPill({ type, id }: { type: ResultType; id: string }) {
 }
 
 export default App;
+
+
+

@@ -1,4 +1,4 @@
-import {
+﻿import {
   ArrowRight,
   Check,
   CheckCircle2,
@@ -23,8 +23,8 @@ export default function LandingPage() {
     <main className="sp-public">
       <nav className="sp-nav">
         <a href="/" className="sp-brand">
-          <span className="sp-brand-mark">S</span>
-          <span>SyncProof<span className="sp-brand-period">.</span></span>
+          <span className="sp-brand-mark">R</span>
+          <span className="sp-brand-text"><span className="sp-brand-name">Reconciliation</span><span className="sp-brand-company">BY OLMYQ</span></span>
         </a>
         <div className="sp-nav-links">
           <a href="#how-it-works">How it works</a>
@@ -77,12 +77,12 @@ export default function LandingPage() {
           <div className="sp-preview-files">
             <div className="sp-file">
               <span className="sp-file-icon"><FileSpreadsheet size={18} /></span>
-              <span><strong>Business Management</strong><small>Source file A · CSV</small></span>
+              <span><strong>Business Management</strong><small>Source file A Â· CSV</small></span>
               <CheckCircle2 size={16} />
             </div>
             <div className="sp-file">
               <span className="sp-file-icon sp-file-icon-alt"><FileText size={18} /></span>
-              <span><strong>Accounting</strong><small>Source file B · CSV</small></span>
+              <span><strong>Accounting</strong><small>Source file B Â· CSV</small></span>
               <CheckCircle2 size={16} />
             </div>
           </div>
@@ -106,7 +106,7 @@ export default function LandingPage() {
           </div>
           <div className="sp-preview-foot">
             <LockKeyhole size={13} />
-            Example data · Review flagged items before taking action
+            Example data Â· Review flagged items before taking action
           </div>
         </div>
       </section>
@@ -122,7 +122,7 @@ export default function LandingPage() {
           <div className="sp-eyebrow"><span className="sp-eyebrow-line" />A CLEARER WORKFLOW</div>
           <h2>Two exports. One clearer picture.</h2>
           <p>
-            SyncProof helps you compare two invoice datasets and see where
+            Reconciliation helps you compare two invoice datasets and see where
             records need closer attention.
           </p>
         </div>
@@ -138,7 +138,7 @@ export default function LandingPage() {
             <span className="sp-step-number">02</span>
             <span className="sp-step-icon"><Search size={20} /></span>
             <h3>Compare records</h3>
-            <p>SyncProof checks invoice numbers, customers and amounts.</p>
+            <p>Reconciliation checks invoice numbers, customers and amounts.</p>
           </article>
           <article className="sp-step">
             <span className="sp-step-number">03</span>
@@ -176,7 +176,7 @@ export default function LandingPage() {
         <h2>Make invoice reconciliation easier to review.</h2>
         <p>
           Tell us how your team currently reconciles invoices and apply to
-          explore SyncProof.
+          explore Reconciliation.
         </p>
         <a href="/apply" className="sp-button-primary">
           Apply for early access <ArrowRight size={15} />
@@ -185,12 +185,14 @@ export default function LandingPage() {
 
       <footer className="sp-footer">
         <a href="/" className="sp-brand">
-          <span className="sp-brand-mark">S</span>
-          <span>SyncProof<span className="sp-brand-period">.</span></span>
+          <span className="sp-brand-mark">R</span>
+          <span className="sp-brand-text"><span className="sp-brand-name">Reconciliation</span><span className="sp-brand-company">BY OLMYQ</span></span>
         </a>
-        <span>© {new Date().getFullYear()} SyncProof. All rights reserved.</span>
+        <span>Â© {new Date().getFullYear()} Reconciliation. All rights reserved.</span>
         <a href="/apply">Early access <ArrowRight size={12} /></a>
       </footer>
     </main>
   );
 }
+
+
